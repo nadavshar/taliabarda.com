@@ -264,25 +264,6 @@ body.nav-open .nav-overlay__list a {
   text-transform: uppercase;
 }
 
-/* ---------- Statement ---------- */
-
-.statement {
-  padding: clamp(7rem, 16vw, 13rem) var(--pad);
-  display: grid;
-  place-items: center;
-}
-
-.statement__text {
-  font-family: var(--font-display);
-  font-weight: 300;
-  font-style: italic;
-  font-size: clamp(1.6rem, 3.6vw, 2.6rem);
-  line-height: 1.5;
-  text-align: center;
-  color: var(--ink);
-  max-width: 40ch;
-}
-
 /* ---------- Index links ---------- */
 
 .index-links {
@@ -290,6 +271,11 @@ body.nav-open .nav-overlay__list a {
   margin: 0 auto;
   padding: 0 var(--pad) clamp(6rem, 12vw, 10rem);
   border-top: 1px solid var(--hairline);
+}
+
+.index-links--home {
+  margin-top: clamp(4rem, 9vw, 7rem);
+  scroll-margin-top: 5rem;
 }
 
 .index-link {
