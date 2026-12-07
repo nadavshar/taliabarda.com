@@ -5,10 +5,10 @@
    ============================================================ */
 
 :root {
-  --paper: #faf8f4;
-  --ink: #16140f;
-  --ink-soft: #5c574d;
-  --hairline: rgba(22, 20, 15, 0.14);
+  --paper: #0c0c0c;
+  --ink: #f1efe9;
+  --ink-soft: #a39e94;
+  --hairline: rgba(241, 239, 233, 0.16);
 
   --font-display: "Cormorant Garamond", "Times New Roman", serif;
   --font-body: "Inter", "Helvetica Neue", Arial, sans-serif;
@@ -274,139 +274,141 @@ body.nav-open .nav-overlay__list a {
   text-transform: uppercase;
 }
 
-/* ---------- Index links ---------- */
+/* ---------- Video reels ----------
+   Full-width strips, one per work. js/main.js starts a muted loop
+   only while a strip is mostly on screen, so at most one or two
+   videos decode at a time and playback stays smooth. */
 
-.index-links {
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 0 var(--pad) clamp(6rem, 12vw, 10rem);
-  border-top: 1px solid var(--hairline);
-}
+.reels { display: grid; gap: 2px; background: #000; }
 
-.index-links--home {
-  margin-top: clamp(4rem, 9vw, 7rem);
-  scroll-margin-top: 5rem;
-}
-
-.index-link {
+.reel {
   position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: clamp(20rem, 72vh, 46rem);
   overflow: hidden;
-  display: grid;
-  grid-template-columns: 3.5rem 1fr auto;
-  align-items: baseline;
-  gap: 1.5rem;
-  padding: clamp(1.6rem, 4vw, 2.6rem) 0;
-  border-bottom: 1px solid var(--hairline);
-  transition: opacity 0.4s var(--ease);
+  background: #000;
+  color: #fff;
+  isolation: isolate;
 }
 
-.index-links:hover .index-link:not(:hover) { opacity: 0.35; }
-
-/* Preview video/image, revealed behind the row's text on hover —
-   only the hovered row's media is ever loaded/playing at once
-   (js/main.js), so it stays smooth instead of several videos
-   decoding in parallel. */
-.index-link__bg {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background: #101010;
-  opacity: 0;
-  transition: opacity 0.5s var(--ease);
-  pointer-events: none;
-}
-.index-link__bg::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to right, rgba(10, 10, 10, 0.78), rgba(10, 10, 10, 0.4));
-}
-.index-link__bg iframe,
-.index-link__bg img {
+.reel__poster {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  max-width: none;
   object-fit: cover;
+  transition: opacity 1s var(--ease), transform 1.4s var(--ease);
+}
+
+.reel__media {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  opacity: 0;
+  transition: opacity 1.2s var(--ease);
+  pointer-events: none;
+}
+.is-playing .reel__media { opacity: 1; }
+
+/* "cover" a 16:9 video over any box; the slight zoom hides player chrome */
+.reel__media iframe {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, 177.78cqh);
+  height: max(100cqh, 56.25cqw);
+  transform: translate(-50%, -50%) scale(1.15);
   border: 0;
 }
 
-.index-link:hover .index-link__bg,
-.index-link:focus-visible .index-link__bg { opacity: 1; }
+/* vertical (9:16) teasers play as a centred panel over the dimmed still */
+[data-vertical] .reel__media iframe {
+  width: calc(100cqh * 9 / 16);
+  height: 100cqh;
+  transform: translate(-50%, -50%) scale(1.12);
+}
+[data-vertical].is-playing .reel__poster { opacity: 0.3; }
 
-.index-link__num,
-.index-link__label,
-.index-link__hint {
-  position: relative;
+.reel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   z-index: 1;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.15) 55%, rgba(0, 0, 0, 0.05));
+  pointer-events: none;
 }
 
-.index-link__num {
+.reel__text {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 3rem 1fr auto;
+  align-items: baseline;
+  gap: 1.5rem;
+  padding: clamp(1.4rem, 4vw, 3rem) var(--pad);
+}
+
+.reel__num {
   font-size: 0.72rem;
   letter-spacing: 0.2em;
-  color: var(--ink-soft);
-  transition: color 0.4s var(--ease);
+  color: rgba(255, 255, 255, 0.75);
 }
 
-.index-link__label {
+.reel__title {
   font-family: var(--font-display);
   font-weight: 300;
-  font-size: clamp(1.9rem, 4.5vw, 3.2rem);
-  line-height: 1.15;
-  transition: transform 0.5s var(--ease), font-style 0.1s, color 0.4s var(--ease);
+  font-size: clamp(2.4rem, 7vw, 5.6rem);
+  line-height: 1.02;
+  transition: transform 0.6s var(--ease);
 }
 
-.index-link:hover .index-link__label {
-  font-style: italic;
-  transform: translateX(0.6rem);
-}
-
-.index-link:hover .index-link__num,
-.index-link:hover .index-link__hint,
-.index-link:focus-visible .index-link__num,
-.index-link:focus-visible .index-link__hint {
-  color: rgba(250, 248, 244, 0.8);
-}
-
-.index-link:hover .index-link__label,
-.index-link:focus-visible .index-link__label {
-  color: #fff;
-}
-
-.index-link__hint {
+.reel__meta {
   font-size: 0.72rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--ink-soft);
-  transition: color 0.4s var(--ease);
+  color: rgba(255, 255, 255, 0.8);
 }
+
+.reel:hover .reel__title,
+.reel:focus-visible .reel__title { font-style: italic; transform: translateX(0.6rem); }
+.reel:hover .reel__poster { transform: scale(1.03); }
+.reel:focus-visible { outline: 2px solid #fff; outline-offset: -6px; }
 
 @media (max-width: 40rem) {
-  .index-link { grid-template-columns: 2.2rem 1fr; }
-  .index-link__hint { display: none; }
+  .reel { height: clamp(18rem, 64svh, 34rem); }
+  .reel__text { grid-template-columns: 1fr; gap: 0.4rem; }
+  .reel__num { display: none; }
 }
 
-.index-link__thumb { display: none; }
+.reels--home { scroll-margin-top: 0; }
 
-/* Touch screens have no hover, so each work row shows a still instead */
-@media (hover: none) {
-  .index-link:has(.index-link__thumb) {
-    grid-template-columns: clamp(4.5rem, 18vw, 7rem) 1fr auto;
-    align-items: center;
-    padding: 1rem 0;
-  }
-  .index-link__thumb {
-    display: block;
-    position: relative;
-    z-index: 1;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1;
-    object-fit: cover;
-  }
-  .index-link:has(.index-link__thumb) .index-link__num { display: none; }
-  .index-links:hover .index-link:not(:hover) { opacity: 1; }
+/* ---------- Closing contact band (home) ---------- */
+
+.closing {
+  padding: clamp(6rem, 14vw, 11rem) var(--pad);
+  max-width: 72rem;
+  margin: 0 auto;
+  width: 100%;
 }
+.closing__link {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(3rem, 10vw, 7.5rem);
+  line-height: 1;
+  transition: transform 0.6s var(--ease);
+}
+.closing__link:hover { font-style: italic; transform: translateX(0.6rem); }
+.closing__email {
+  display: inline-block;
+  margin-top: 1.6rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.04em;
+}
+.closing__email:hover { color: var(--ink); }
 
 /* ---------- Inner pages ---------- */
 
@@ -415,6 +417,8 @@ body.nav-open .nav-overlay__list a {
   max-width: 72rem;
   margin: 0 auto;
 }
+
+.page-main--head { padding-bottom: clamp(3rem, 6vw, 4.5rem); }
 
 .page-title {
   font-family: var(--font-display);
@@ -462,6 +466,14 @@ body.nav-open .nav-overlay__list a {
 
 .work-cover {
   margin-top: clamp(2.5rem, 6vw, 4rem);
+}
+
+.work-motion {
+  position: relative;
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #000;
 }
 .work-cover img {
   width: 100%;
@@ -704,7 +716,6 @@ body.lightbox-open { overflow: hidden; }
   color: var(--ink-soft);
 }
 
-.page-main .index-links { padding-left: 0; padding-right: 0; }
 
 @media (max-width: 40rem) {
   .credits-grid { grid-template-columns: 1fr; }

@@ -131,78 +131,81 @@
     });
   });
 
-  /* ---------- Works index: hover-preview background ----------
-     Each row can carry data-bg="vimeo:ID" / "youtube:ID" / "image:path".
-     The preview is built lazily on first hover/focus, and only one
-     row's preview exists at a time — hovering a new row tears down
-     the previous one — so nothing is decoding in the background and
-     playback stays smooth instead of choppy. */
-  const previewLinks = document.querySelectorAll(".index-link[data-bg]");
-  if (previewLinks.length) {
-    let activeLink = null;
-
-    function buildPreview(spec) {
+  /* ---------- Video reels ----------
+     Any element with data-video="vimeo:ID" or "youtube:ID" gets a muted,
+     looping, chrome-less video over its still. Only elements that are
+     mostly on screen play; the rest are torn down, so playback stays
+     smooth. Reduced-motion users keep the still. */
+  const reels = document.querySelectorAll("[data-video]");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reels.length && "IntersectionObserver" in window && !reduceMotion) {
+    function videoSrc(spec) {
       const sep = spec.indexOf(":");
       const kind = spec.slice(0, sep);
-      const value = spec.slice(sep + 1);
-
+      const id = encodeURIComponent(spec.slice(sep + 1));
       if (kind === "vimeo") {
-        const iframe = document.createElement("iframe");
-        iframe.src =
-          "https://player.vimeo.com/video/" +
-          encodeURIComponent(value) +
+        return "https://player.vimeo.com/video/" + id +
           "?background=1&autoplay=1&loop=1&muted=1&autopause=0&dnt=1";
-        iframe.allow = "autoplay; fullscreen";
-        iframe.tabIndex = -1;
-        return iframe;
       }
       if (kind === "youtube") {
-        const iframe = document.createElement("iframe");
-        iframe.src =
-          "https://www.youtube-nocookie.com/embed/" +
-          encodeURIComponent(value) +
-          "?autoplay=1&mute=1&loop=1&playlist=" +
-          encodeURIComponent(value) +
-          "&controls=0&modestbranding=1&playsinline=1&rel=0&disablekb=1";
-        iframe.allow = "autoplay; encrypted-media";
-        iframe.tabIndex = -1;
-        return iframe;
-      }
-      if (kind === "image") {
-        const img = document.createElement("img");
-        img.src = value;
-        img.alt = "";
-        img.loading = "lazy";
-        return img;
+        return "https://www.youtube-nocookie.com/embed/" + id +
+          "?autoplay=1&mute=1&loop=1&playlist=" + id +
+          "&controls=0&modestbranding=1&playsinline=1&rel=0&disablekb=1&iv_load_policy=3";
       }
       return null;
     }
 
-    function activatePreview(link) {
-      if (activeLink === link) return;
-      if (activeLink) {
-        const prevBg = activeLink.querySelector(".index-link__bg");
-        if (prevBg) prevBg.innerHTML = "";
+    function start(el) {
+      const media = el.querySelector(".reel__media");
+      if (!media) return;
+      if (media.firstChild) {
+        if (el.dataset.ready) el.classList.add("is-playing");
+        return;
       }
-      activeLink = link;
-      const bg = link.querySelector(".index-link__bg");
-      if (bg && !bg.firstChild) {
-        const el = buildPreview(link.dataset.bg);
-        if (el) bg.appendChild(el);
-      }
+      const src = videoSrc(el.dataset.video);
+      if (!src) return;
+      const iframe = document.createElement("iframe");
+      iframe.src = src;
+      iframe.allow = "autoplay; encrypted-media; fullscreen";
+      iframe.tabIndex = -1;
+      iframe.title = "";
+      iframe.addEventListener("load", function () {
+        // give the player a moment to start so its spinner never shows
+        setTimeout(function () {
+          if (!iframe.isConnected) return;
+          el.dataset.ready = "1";
+          if (el.dataset.onscreen) el.classList.add("is-playing");
+        }, 1200);
+      });
+      media.appendChild(iframe);
     }
 
-    previewLinks.forEach(function (link) {
-      link.addEventListener("mouseenter", function () {
-        activatePreview(link);
-      });
-      link.addEventListener(
-        "focus",
-        function () {
-          activatePreview(link);
-        },
-        true
-      );
+    function stop(el) {
+      el.classList.remove("is-playing");
+      setTimeout(function () {
+        if (el.dataset.onscreen) return;
+        const media = el.querySelector(".reel__media");
+        if (media) media.innerHTML = "";
+        delete el.dataset.ready;
+      }, 1300);
+    }
+
+    const reelObserver = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.intersectionRatio >= 0.7) {
+            entry.target.dataset.onscreen = "1";
+            start(entry.target);
+          } else {
+            delete entry.target.dataset.onscreen;
+            stop(entry.target);
+          }
+        });
+      },
+      { threshold: [0, 0.7] }
+    );
+    reels.forEach(function (el) {
+      reelObserver.observe(el);
     });
   }
 
