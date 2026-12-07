@@ -206,6 +206,84 @@
     });
   }
 
+  /* ---------- Gallery lightbox ---------- */
+  const galleryImgs = Array.prototype.slice.call(document.querySelectorAll(".work-gallery img"));
+  if (galleryImgs.length) {
+    const box = document.createElement("div");
+    box.className = "lightbox";
+    box.hidden = true;
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-label", "Photo viewer");
+    box.innerHTML =
+      '<img class="lightbox__img" alt="">' +
+      '<button type="button" class="lightbox__btn lightbox__btn--close" aria-label="Close">&times;</button>' +
+      '<button type="button" class="lightbox__btn lightbox__btn--prev" aria-label="Previous photo">&#8249;</button>' +
+      '<button type="button" class="lightbox__btn lightbox__btn--next" aria-label="Next photo">&#8250;</button>' +
+      '<p class="lightbox__count" aria-live="polite"></p>';
+    document.body.appendChild(box);
+    const boxImg = box.querySelector(".lightbox__img");
+    const count = box.querySelector(".lightbox__count");
+    let index = 0;
+    let opener = null;
+
+    function show(i) {
+      index = (i + galleryImgs.length) % galleryImgs.length;
+      const src = galleryImgs[index];
+      boxImg.src = src.getAttribute("src");
+      boxImg.alt = src.alt;
+      count.textContent = index + 1 + " / " + galleryImgs.length;
+    }
+    function open(i) {
+      opener = document.activeElement;
+      show(i);
+      box.hidden = false;
+      document.body.classList.add("lightbox-open");
+      requestAnimationFrame(function () { box.classList.add("is-open"); });
+      box.querySelector(".lightbox__btn--close").focus();
+    }
+    function close() {
+      box.classList.remove("is-open");
+      box.hidden = true;
+      document.body.classList.remove("lightbox-open");
+      if (opener) opener.focus();
+    }
+
+    galleryImgs.forEach(function (img, i) {
+      img.tabIndex = 0;
+      img.setAttribute("role", "button");
+      img.addEventListener("click", function () { open(i); });
+      img.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          open(i);
+        }
+      });
+    });
+
+    box.querySelector(".lightbox__btn--close").addEventListener("click", close);
+    box.querySelector(".lightbox__btn--prev").addEventListener("click", function () { show(index - 1); });
+    box.querySelector(".lightbox__btn--next").addEventListener("click", function () { show(index + 1); });
+    box.addEventListener("click", function (event) {
+      if (event.target === box) close();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (box.hidden) return;
+      if (event.key === "Escape") close();
+      if (event.key === "ArrowLeft") show(index - 1);
+      if (event.key === "ArrowRight") show(index + 1);
+    });
+
+    let touchX = null;
+    box.addEventListener("touchstart", function (event) { touchX = event.touches[0].clientX; }, { passive: true });
+    box.addEventListener("touchend", function (event) {
+      if (touchX === null) return;
+      const dx = event.changedTouches[0].clientX - touchX;
+      if (Math.abs(dx) > 50) show(index + (dx < 0 ? 1 : -1));
+      touchX = null;
+    });
+  }
+
   /* ---------- Footer year ---------- */
   document.querySelectorAll("[data-year]").forEach(function (el) {
     el.textContent = String(new Date().getFullYear());
