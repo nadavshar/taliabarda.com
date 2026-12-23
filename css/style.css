@@ -709,6 +709,14 @@ body.lightbox-open { overflow: hidden; }
   max-width: 52rem;
 }
 .credits-value { font-size: 1.1rem; }
+.credits-value a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  text-decoration-color: var(--hairline);
+  transition: text-decoration-color 0.3s var(--ease);
+}
+.credits-value a:hover, .credits-value a:focus-visible { text-decoration-color: currentColor; }
 
 .work-premiere-note {
   margin-top: 2.2rem;
