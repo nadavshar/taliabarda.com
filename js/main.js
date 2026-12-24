@@ -11,13 +11,15 @@
   const hero = document.querySelector(".hero[data-vimeo-id]");
   if (hero) {
     const id = hero.dataset.vimeoId.trim();
+    const hash = (hero.dataset.vimeoHash || "").trim();
     const media = hero.querySelector("[data-hero-media]");
     if (id && media) {
       const iframe = document.createElement("iframe");
       iframe.src =
         "https://player.vimeo.com/video/" +
         encodeURIComponent(id) +
-        "?background=1&autoplay=1&loop=1&muted=1&autopause=0&dnt=1";
+        "?background=1&autoplay=1&loop=1&muted=1&autopause=0&dnt=1" +
+        (hash ? "&h=" + encodeURIComponent(hash) : "");
       iframe.allow = "autoplay; fullscreen";
       iframe.title = "Background video";
       iframe.setAttribute("tabindex", "-1");
@@ -142,10 +144,13 @@
     function videoSrc(spec) {
       const sep = spec.indexOf(":");
       const kind = spec.slice(0, sep);
-      const id = encodeURIComponent(spec.slice(sep + 1));
+      // vimeo:ID or vimeo:ID:HASH (the h= code of an unlisted video)
+      const parts = spec.slice(sep + 1).split(":");
+      const id = encodeURIComponent(parts[0]);
       if (kind === "vimeo") {
         return "https://player.vimeo.com/video/" + id +
-          "?background=1&autoplay=1&loop=1&muted=1&autopause=0&dnt=1";
+          "?background=1&autoplay=1&loop=1&muted=1&autopause=0&dnt=1" +
+          (parts[1] ? "&h=" + encodeURIComponent(parts[1]) : "");
       }
       if (kind === "youtube") {
         return "https://www.youtube-nocookie.com/embed/" + id +
