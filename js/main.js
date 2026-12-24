@@ -13,6 +13,7 @@
     const id = hero.dataset.vimeoId.trim();
     const hash = (hero.dataset.vimeoHash || "").trim();
     const media = hero.querySelector("[data-hero-media]");
+    const soundBtn = hero.querySelector("[data-hero-sound]");
     if (id && media) {
       const iframe = document.createElement("iframe");
       iframe.src =
@@ -25,8 +26,36 @@
       iframe.setAttribute("tabindex", "-1");
       iframe.addEventListener("load", function () {
         media.classList.add("is-loaded");
+        if (soundBtn) soundBtn.hidden = false;
       });
       media.appendChild(iframe);
+
+      // Browsers only allow sound after the visitor asks for it, so the
+      // video starts muted and this button unmutes it via Vimeo's player API.
+      if (soundBtn) {
+        let soundOn = false;
+        const player = function (method, value) {
+          iframe.contentWindow.postMessage(
+            JSON.stringify({ method: method, value: value }),
+            "https://player.vimeo.com"
+          );
+        };
+        const setSound = function (on) {
+          soundOn = on;
+          player("setMuted", !on);
+          player("setVolume", on ? 1 : 0);
+          soundBtn.classList.toggle("is-on", on);
+          soundBtn.querySelector(".hero__sound-label").textContent = on ? "Sound off" : "Sound on";
+        };
+        soundBtn.addEventListener("click", function () {
+          setSound(!soundOn);
+        });
+        if ("IntersectionObserver" in window) {
+          new IntersectionObserver(function (entries) {
+            if (!entries[0].isIntersecting && soundOn) setSound(false);
+          }).observe(hero);
+        }
+      }
     }
   }
 

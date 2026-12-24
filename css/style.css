@@ -268,6 +268,49 @@ body.nav-open .nav-overlay__list a {
   100% { transform: scaleY(0); transform-origin: bottom; }
 }
 
+.hero__sound {
+  position: absolute;
+  right: var(--pad);
+  bottom: calc(2.2rem + env(safe-area-inset-bottom, 0px));
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.2rem;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 0.66rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0.85;
+  transition: opacity 0.3s var(--ease);
+}
+.hero__sound[hidden] { display: none; }
+.hero__sound:hover, .hero__sound:focus-visible { opacity: 1; }
+@media (max-width: 700px) {
+  .hero__sound { bottom: calc(7rem + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* three bars: flat when muted, moving when sound is on */
+.hero__sound-icon {
+  display: block;
+  width: 14px;
+  height: 12px;
+  background:
+    linear-gradient(currentColor, currentColor) 0 100% / 2px 3px no-repeat,
+    linear-gradient(currentColor, currentColor) 6px 100% / 2px 3px no-repeat,
+    linear-gradient(currentColor, currentColor) 12px 100% / 2px 3px no-repeat;
+}
+.hero__sound.is-on .hero__sound-icon { animation: soundBars 0.9s ease-in-out infinite alternate; }
+@keyframes soundBars {
+  0%   { background-size: 2px 4px, 2px 11px, 2px 6px; }
+  50%  { background-size: 2px 11px, 2px 5px, 2px 12px; }
+  100% { background-size: 2px 7px, 2px 12px, 2px 3px; }
+}
+
 .hero__scroll-word {
   font-size: 0.66rem;
   letter-spacing: 0.3em;
