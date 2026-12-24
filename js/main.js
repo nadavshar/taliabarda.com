@@ -163,7 +163,7 @@
   });
 
   /* ---------- Video reels ----------
-     Any element with data-video="vimeo:ID" or "youtube:ID" gets a muted,
+     Any element with data-video="vimeo:ID", "youtube:ID" or "file:PATH" gets a muted,
      looping, chrome-less video over its still. Only elements that are
      mostly on screen play; the rest are torn down, so playback stays
      smooth. Reduced-motion users keep the still. */
@@ -194,6 +194,21 @@
       if (!media) return;
       if (media.firstChild) {
         if (el.dataset.ready) el.classList.add("is-playing");
+        return;
+      }
+      if (el.dataset.video.indexOf("file:") === 0) {
+        const video = document.createElement("video");
+        video.muted = true;
+        video.loop = true;
+        video.autoplay = true;
+        video.playsInline = true;
+        video.tabIndex = -1;
+        video.addEventListener("playing", function () {
+          el.dataset.ready = "1";
+          if (el.dataset.onscreen) el.classList.add("is-playing");
+        });
+        video.src = el.dataset.video.slice(5);
+        media.appendChild(video);
         return;
       }
       const src = videoSrc(el.dataset.video);
