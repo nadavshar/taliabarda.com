@@ -196,6 +196,23 @@ body.nav-open .nav-overlay__list a {
   object-fit: cover;
 }
 
+/* our own MP4: no player chrome, so it simply covers the screen */
+.hero__media video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hero__media:has(video) {
+  inset: 0;
+  top: 0;
+  left: 0;
+  transform: none;
+  width: 100%;
+  height: 100%;
+}
+
 .hero__media { opacity: 0; transition: opacity 1.6s ease 0.3s; }
 .hero__media.is-loaded { opacity: 1; }
 

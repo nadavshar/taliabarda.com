@@ -4,57 +4,82 @@
 (function () {
   "use strict";
 
-  /* ---------- Vimeo background (hero) ----------
-     The hero section carries data-vimeo-id; we build the iframe here
-     so the page works (with a plain dark backdrop) even before a
-     real video ID is set. */
-  const hero = document.querySelector(".hero[data-vimeo-id]");
+  /* ---------- Hero background video ----------
+     The hero carries either data-video-src (our own MP4, played by the
+     browser) or data-vimeo-id (+ data-vimeo-hash for an unlisted video).
+     Both start muted, since browsers only allow sound after the visitor
+     asks for it; the Sound button unmutes. */
+  const hero = document.querySelector(".hero[data-video-src], .hero[data-vimeo-id]");
   if (hero) {
-    const id = hero.dataset.vimeoId.trim();
-    const hash = (hero.dataset.vimeoHash || "").trim();
     const media = hero.querySelector("[data-hero-media]");
     const soundBtn = hero.querySelector("[data-hero-sound]");
-    if (id && media) {
+    const fileSrc = (hero.dataset.videoSrc || "").trim();
+    const vimeoId = (hero.dataset.vimeoId || "").trim();
+    let setMuted = null;
+
+    const ready = function () {
+      media.classList.add("is-loaded");
+      if (soundBtn && setMuted) soundBtn.hidden = false;
+    };
+
+    if (media && fileSrc) {
+      const video = document.createElement("video");
+      video.muted = true;
+      video.loop = true;
+      video.autoplay = true;
+      video.playsInline = true;
+      video.setAttribute("playsinline", "");
+      video.preload = "auto";
+      video.tabIndex = -1;
+      video.addEventListener("playing", ready, { once: true });
+      video.src = fileSrc;
+      media.appendChild(video);
+      const p = video.play();
+      if (p && p.catch) p.catch(function () {});
+      setMuted = function (muted) {
+        video.muted = muted;
+        if (!muted) video.volume = 1;
+      };
+    } else if (media && vimeoId) {
+      const hash = (hero.dataset.vimeoHash || "").trim();
       const iframe = document.createElement("iframe");
       iframe.src =
         "https://player.vimeo.com/video/" +
-        encodeURIComponent(id) +
+        encodeURIComponent(vimeoId) +
         "?background=1&autoplay=1&loop=1&muted=1&autopause=0&dnt=1" +
         (hash ? "&h=" + encodeURIComponent(hash) : "");
       iframe.allow = "autoplay; fullscreen";
       iframe.title = "Background video";
       iframe.setAttribute("tabindex", "-1");
-      iframe.addEventListener("load", function () {
-        media.classList.add("is-loaded");
-        if (soundBtn) soundBtn.hidden = false;
-      });
+      iframe.addEventListener("load", ready);
       media.appendChild(iframe);
+      const player = function (method, value) {
+        iframe.contentWindow.postMessage(
+          JSON.stringify({ method: method, value: value }),
+          "https://player.vimeo.com"
+        );
+      };
+      setMuted = function (muted) {
+        player("setMuted", muted);
+        player("setVolume", muted ? 0 : 1);
+      };
+    }
 
-      // Browsers only allow sound after the visitor asks for it, so the
-      // video starts muted and this button unmutes it via Vimeo's player API.
-      if (soundBtn) {
-        let soundOn = false;
-        const player = function (method, value) {
-          iframe.contentWindow.postMessage(
-            JSON.stringify({ method: method, value: value }),
-            "https://player.vimeo.com"
-          );
-        };
-        const setSound = function (on) {
-          soundOn = on;
-          player("setMuted", !on);
-          player("setVolume", on ? 1 : 0);
-          soundBtn.classList.toggle("is-on", on);
-          soundBtn.querySelector(".hero__sound-label").textContent = on ? "Sound off" : "Sound on";
-        };
-        soundBtn.addEventListener("click", function () {
-          setSound(!soundOn);
-        });
-        if ("IntersectionObserver" in window) {
-          new IntersectionObserver(function (entries) {
-            if (!entries[0].isIntersecting && soundOn) setSound(false);
-          }).observe(hero);
-        }
+    if (soundBtn && setMuted) {
+      let soundOn = false;
+      const setSound = function (on) {
+        soundOn = on;
+        setMuted(!on);
+        soundBtn.classList.toggle("is-on", on);
+        soundBtn.querySelector(".hero__sound-label").textContent = on ? "Sound off" : "Sound on";
+      };
+      soundBtn.addEventListener("click", function () {
+        setSound(!soundOn);
+      });
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (entries) {
+          if (!entries[0].isIntersecting && soundOn) setSound(false);
+        }).observe(hero);
       }
     }
   }

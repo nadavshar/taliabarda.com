@@ -48,10 +48,12 @@
   <main>
 
     <!-- ===== Hero: the homepage is this video alone =====
-         To change the video: set data-vimeo-id (and data-vimeo-hash, the
-         h= code of an unlisted video), and swap the poster still. -->
-    <section class="hero" data-vimeo-id="1218730425" data-vimeo-hash="fb936f68e8">
-      <img class="hero__poster" src="assets/images/borderline-02-800.webp" srcset="assets/images/borderline-02-800.webp 800w, assets/images/borderline-02-1200.webp 1200w, assets/images/borderline-02.webp 2000w" sizes="100vw" alt="" fetchpriority="high" decoding="async">
+         Showreel, played from the site itself (assets/video/showreel.mp4,
+         keep it under 25 MB). The poster is its opening frame.
+         A Vimeo video also works: replace data-video-src with
+         data-vimeo-id="ID" data-vimeo-hash="h-code". -->
+    <section class="hero" data-video-src="assets/video/showreel.mp4">
+      <img class="hero__poster" src="assets/images/showreel-poster-800.webp" srcset="assets/images/showreel-poster-800.webp 800w, assets/images/showreel-poster-1200.webp 1200w, assets/images/showreel-poster-1920.webp 1920w" sizes="100vw" alt="" fetchpriority="high" decoding="async">
       <div class="hero__media" data-hero-media aria-hidden="true"></div>
       <div class="hero__veil" aria-hidden="true"></div>
 
