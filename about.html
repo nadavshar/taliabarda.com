@@ -44,10 +44,36 @@
     <p class="nav-overlay__footer">Talia Barda — Choreographer &amp; Dance Artist</p>
   </nav>
 
-  <main class="page-main">
+  <!-- About page, prepared and waiting for Talia's text and portrait.
+       Stays hidden (noindex, not in the menu) until they arrive.
+       To fill in:
+         1. Portrait: put the photo in assets/images/ and set the <img> src/alt
+            (remove the about__portrait--empty class).
+         2. Bio: replace the paragraphs in .about__bio with Talia's own text.
+         3. CV: one <li> per line (year + what), or delete the section.
+         4. Then: remove the robots noindex tag, add About to the menu on
+            every page, and add about.html to sitemap.xml. -->
+  <main class="page-main about">
     <h1 class="page-title reveal">About</h1>
-    <p class="page-intro reveal">Talia Barda is a choreographer and dance artist.</p>
-    <p class="page-placeholder reveal">Biography — coming next</p>
+
+    <div class="about__grid">
+      <figure class="about__portrait about__portrait--empty reveal">
+        <!-- <img src="assets/images/talia-portrait.webp" width="1200" height="1500" alt="Talia Barda" decoding="async"> -->
+        <span class="about__portrait-hint">Portrait</span>
+      </figure>
+
+      <div class="about__bio reveal">
+        <p class="about__lead">Talia Barda is a choreographer and dance artist.</p>
+        <p class="about__pending">Biography — coming next</p>
+      </div>
+    </div>
+
+    <section class="about__cv reveal" aria-label="CV" hidden>
+      <p class="work-section-label">Selected works &amp; performances</p>
+      <ul class="about__cv-list">
+        <!-- <li><span class="about__cv-year">2026</span><span>Borderline — premiere, venue, city</span></li> -->
+      </ul>
+    </section>
   </main>
 
   <footer class="site-footer">
